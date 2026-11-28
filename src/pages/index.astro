@@ -1,0 +1,101 @@
+---
+import App from '../App';
+import { seo, site } from '../content/site';
+
+const canonical = `${site.url}/`;
+const socialImage = `${site.url}${seo.image}`;
+const organizationId = `${site.url}/#organization`;
+const websiteId = `${site.url}/#website`;
+const webpageId = `${site.url}/#webpage`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SportsTeam',
+      '@id': organizationId,
+      name: site.name,
+      alternateName: 'UR',
+      url: canonical,
+      logo: { '@type': 'ImageObject', url: `${site.url}/icon-512.png` },
+      image: socialImage,
+      description: seo.description,
+      email: site.email,
+      sport: 'Model rocketry',
+      parentOrganization: {
+        '@type': 'NGO',
+        name: site.parentOrganization.name,
+        url: site.parentOrganization.url,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: canonical,
+      name: site.name,
+      description: seo.description,
+      inLanguage: 'en',
+      publisher: { '@id': organizationId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': webpageId,
+      url: canonical,
+      name: seo.title,
+      description: seo.description,
+      isPartOf: { '@id': websiteId },
+      about: { '@id': organizationId },
+      primaryImageOfPage: { '@type': 'ImageObject', url: socialImage },
+      inLanguage: 'en',
+    },
+  ],
+};
+
+// Keep the selected theme on the root element before first paint. This same
+// small script is copied into the host-compatible index.html by the prerender step.
+const themeBootstrap = `(function(){try{var t=localStorage.getItem('ur-theme')==='light'?'light':'dark';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#fafaf7':'#101210');}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#101210" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content={site.name} />
+
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Untitled Rocketry, a student rocket team of Fremont Student Makers" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content="Untitled Rocketry, a student rocket team of Fremont Student Makers" />
+
+    <script is:inline data-keep set:html={themeBootstrap}></script>
+    <script type="application/ld+json" data-keep set:html={JSON.stringify(structuredData)}></script>
+  </head>
+  <body>
+    <div id="root"><App /></div>
+    <script>import '../main';</script>
+  </body>
+</html>

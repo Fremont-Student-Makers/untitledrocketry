@@ -1,0 +1,17 @@
+{
+  "name": "Untitled Rocketry",
+  "short_name": "UR Rocketry",
+  "description": "The student rocket team of Fremont Student Makers.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#101210",
+  "theme_color": "#101210",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
