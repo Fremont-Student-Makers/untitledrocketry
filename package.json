@@ -4,9 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "host:dev": "vite",
+    "host:build": "node scripts/prerender.mjs && vite build",
+    "host:preview": "vite preview"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

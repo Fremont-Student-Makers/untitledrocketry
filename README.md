@@ -130,7 +130,9 @@ on. The current structure works reliably on GitHub Pages without server routing.
 ## Deploy to GitHub Pages
 
 The workflow is already checked in at `.github/workflows/deploy.yml`. It runs
-`npx astro build`, uploads `dist/`, and deploys whenever `main` changes.
+`npx astro build`, uploads `dist/`, and deploys whenever `main` changes. In **Settings
+→ Pages**, set the source to **GitHub Actions**; publishing the repository root instead
+serves the development shell and does not include the built assets.
 
 1. Create a GitHub repository and push this project to its `main` branch.
 2. In the repository, open **Settings → Pages** and set **Source** to
@@ -163,20 +165,21 @@ Requires Node.js 22 or newer for the native Astro commands.
 
 ```bash
 npm ci
-npx astro dev                        # Astro development server
-npx astro build                      # full static site in dist/
-npm run dev                          # host-compatible Vite server
-node scripts/prerender.mjs && npm run build  # host-compatible production build
-npm run preview                      # preview the production build
+npm run dev                           # Astro development server
+npm run build                         # Astro static site in dist/
+npm run preview                       # preview the Astro production build
 npx tsc --noEmit                     # type check
+
+npm run host:dev                      # optional Vite-hosted compatibility shell
+npm run host:build                    # generate the shell and run the Vite build
+npm run host:preview                  # preview the Vite compatibility build
 ```
 
 `src/pages/index.astro` owns the document and initial HTML. `src/main.tsx` hydrates the
 shared `App` component for navigation, filters, dialogs, forms, and the theme switch.
-The checked-in `index.html` is a pre-rendered shell for this sandbox's existing
-`npm run build` command. **GitHub Pages does not use that check-in file:** the workflow
-runs a fresh `npx astro build`, so content changes deploy without any extra regeneration
-step.
+The checked-in `index.html` is only for the optional Vite compatibility commands. Normal
+development, builds, previews, and GitHub Pages deployment use Astro, so the checked-in
+shell is not deployed.
 
 ## Project map
 
