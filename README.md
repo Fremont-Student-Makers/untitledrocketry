@@ -111,7 +111,7 @@ Their styles are in `src/index.css`.
 
 These are pre-configured for `https://untitledrocketry.fremontstudentmakers.org`:
 
-- Page title, description, canonical URL, and Open Graph/Twitter sharing image.
+- Page-specific title, description, canonical URL, and Open Graph/Twitter sharing image.
 - `SportsTeam`, `WebSite`, and `WebPage` structured data identifying Untitled Rocketry
   as a team of **Fremont Student Makers**.
 - `public/robots.txt` and `public/sitemap.xml`.
@@ -122,10 +122,10 @@ If the domain or parent organization ever changes, update `site.url`,
 `site.parentOrganization`, `astro.config.mjs`, `public/robots.txt`, `public/sitemap.xml`,
 and `public/CNAME` together.
 
-SEO note: search engines generally treat the `#team`, `#projects`, and other hash views
-as part of the homepage, rather than as separately indexed pages. For richer per-section
-results, the next step would be separate Astro pages at `/team/`, `/projects/`, and so
-on. The current structure works reliably on GitHub Pages without server routing.
+Each section is a separate Astro-generated page at `/team/`, `/projects/`, `/rockets/`,
+`/events/`, and `/support/`. Astro renders page content into static HTML and supplies
+unique metadata and canonical URLs, so GitHub Pages can serve and search engines can
+index each route directly without server-side routing.
 
 ## Deploy to GitHub Pages
 
@@ -170,16 +170,14 @@ npm run build                         # Astro static site in dist/
 npm run preview                       # preview the Astro production build
 npx tsc --noEmit                     # type check
 
-npm run host:dev                      # optional Vite-hosted compatibility shell
-npm run host:build                    # generate the shell and run the Vite build
-npm run host:preview                  # preview the Vite compatibility build
+npm run host:dev                      # Astro dev-server alias
+npm run host:build                    # Astro static build alias
+npm run host:preview                  # Astro preview-server alias
 ```
 
-`src/pages/index.astro` owns the document and initial HTML. `src/main.tsx` hydrates the
-shared `App` component for navigation, filters, dialogs, forms, and the theme switch.
-The checked-in `index.html` is only for the optional Vite compatibility commands. Normal
-development, builds, previews, and GitHub Pages deployment use Astro, so the checked-in
-shell is not deployed.
+Astro pages own the document, SEO metadata, and initial HTML. `src/main.tsx` hydrates the
+shared `App` component for filters, dialogs, forms, and the theme switch. Normal
+development, builds, previews, and GitHub Pages deployment use Astro.
 
 ## Project map
 
@@ -193,7 +191,7 @@ src/
   index.css       theme palettes and responsive styles
 public/           images, social card, manifest, favicon, robots, sitemap, CNAME
 .github/          GitHub Pages deploy workflow
-scripts/          sandbox-compatible pre-render bridge and production browser checks
+scripts/          production browser and route checks
 ```
 
 The support form never stores or sends data by itself. Everything is static, so there

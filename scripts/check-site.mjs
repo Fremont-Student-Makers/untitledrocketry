@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { createServer, preview } from 'vite';
+import { dev as startDevServer, preview } from 'astro';
 
-const production = await preview({ logLevel: 'silent', preview: { host: '127.0.0.1', port: 0 } });
-const base = `http://127.0.0.1:${production.httpServer.address().port}`;
+const root = fileURLToPath(new URL('../', import.meta.url));
+const production = await preview({ root, server: { host: '127.0.0.1', port: 0 } });
+const base = `http://127.0.0.1:${production.port}`;
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const errors = [];
 const titles = {
@@ -23,7 +25,7 @@ function watch(page) {
 }
 
 async function go(page, origin, route = '') {
-  await page.goto(`${origin}/#/${route}`, { waitUntil: 'networkidle' });
+  await page.goto(`${origin}/${route ? `${route}/` : ''}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(title => document.title === title, titles[route] ?? 'Page not found | Untitled Rocketry');
   await page.evaluate(() => document.fonts.ready);
 }
@@ -67,28 +69,45 @@ try {
   for (const text of ['rel="canonical" href="https://untitledrocketry.fremontstudentmakers.org/"', 'og:image', 'application/ld+json', 'Kronos', 'Scylla', 'Astrea', 'Archeon']) assert(html.includes(text), `Missing homepage or SEO content: ${text}`);
   assert(!html.includes('Meridian'), 'Old sample rocket remains in the homepage');
   for (const path of ['/sitemap.xml', '/robots.txt', '/og-untitled-rocketry.jpg', '/site.webmanifest']) assert.equal((await page.request.get(`${base}${path}`)).status(), 200, `Missing ${path}`);
-  console.log('Homepage fleet, theme persistence, nonprofit credit, and SEO: PASS');
+  for (const [route, title] of Object.entries({
+    team: titles.team,
+    projects: titles.projects,
+    rockets: titles.rockets,
+    events: titles.events,
+    support: titles.support,
+  })) {
+    const response = await page.request.get(`${base}/${route}/`);
+    const pageHtml = await response.text();
+    assert.equal(response.status(), 200, `Missing /${route}/`);
+    assert(pageHtml.includes(`<title>${title}</title>`), `Missing unique title for /${route}/`);
+    assert.match(pageHtml, /<meta name="description" content="[^"]+">/, `Missing description for /${route}/`);
+    assert(pageHtml.includes(`rel="canonical" href="https://untitledrocketry.fremontstudentmakers.org/${route}/"`), `Missing canonical URL for /${route}/`);
+    assert(pageHtml.includes(`data-page="${route}"`), `Missing server-rendered route content for /${route}/`);
+  }
+  const sitemap = await (await page.request.get(`${base}/sitemap.xml`)).text();
+  for (const route of ['team', 'projects', 'rockets', 'events', 'support']) assert(sitemap.includes(`/${route}/`), `Missing /${route}/ from sitemap`);
+  console.log('Homepage, static routes, theme persistence, nonprofit credit, and SEO: PASS');
 
   await go(page, base, 'team');
   assert.deepEqual(await page.locator('.subteams-list li span:last-child').allTextContents(), ['Error404', 'To Be Determined (TBD)', 'Not Found']);
-  assert.equal(await page.locator('.member-row').count(), 0);
-  await page.getByText('Current team members will be added here soon.').waitFor();
+  assert((await page.locator('.member-row').count()) > 0);
   await page.getByRole('button', { name: /^Alumni/ }).click();
-  await page.getByText('Alumni will be added here soon.').waitFor();
-  await page.getByRole('searchbox').fill('Error404');
+  assert((await page.locator('.member-row').count()) > 0);
+  await page.getByRole('searchbox').fill('No matching member');
+  await page.getByText('No members match your search.').waitFor();
   await page.getByRole('button', { name: 'Clear search' }).click();
   assert.equal(await page.getByRole('searchbox').inputValue(), '');
-  console.log('Three subteams and honest empty roster states: PASS');
+  console.log('Three subteams, roster filters, and search: PASS');
 
   await go(page, base, 'projects');
-  assert.deepEqual(await page.locator('.record-row-name').allTextContents(), ['High Power Certification', 'H-135 Challenge']);
+  assert.deepEqual(await page.locator('.record-row-name').allTextContents(), ['American Rocketry Challenge', 'High Power Certification', 'H-135 Challenge']);
   await page.getByRole('button', { name: /H-135 Challenge/ }).click();
   await page.getByRole('dialog').getByRole('heading', { name: 'H-135 Challenge' }).waitFor();
   await closeDialog(page);
   await page.getByRole('group', { name: 'Project status' }).getByRole('button', { name: /^Complete/ }).click();
   assert.equal(await page.locator('.record-row').count(), 0);
   await page.getByRole('button', { name: 'View all projects' }).click();
-  assert.equal(await page.locator('.record-row').count(), 2);
+  assert.equal(await page.locator('.record-row').count(), 3);
 
   await go(page, base, 'rockets');
   assert.deepEqual(await page.locator('.record-row-name').allTextContents(), ['Kronos', 'Scylla', 'Astrea', 'Archeon']);
@@ -139,7 +158,11 @@ try {
       }
     }
   }
-  await go(page, base, 'missing-record');
+  assert.equal((await page.request.get(`${base}/missing-record/`)).status(), 404);
+  const notFound = await (await page.request.get(`${base}/404.html`)).text();
+  assert(notFound.includes('content="noindex, nofollow"'), '404 page should not be indexed');
+  await page.goto(`${base}/404.html`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.title === 'Page not found | Untitled Rocketry');
   await page.getByRole('link', { name: 'Return to the index' }).click();
   await page.getByRole('heading', { name: 'UNTITLED ROCKETRY', exact: true }).waitFor();
   await context.close();
@@ -147,9 +170,8 @@ try {
 
   // Inject test-only records into the dev server to verify future additions
   // without publishing invented people, rockets, or events.
-  dev = await createServer({ logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
-  await dev.listen();
-  const devBase = `http://127.0.0.1:${dev.httpServer.address().port}`;
+  dev = await startDevServer({ root, logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+  const devBase = `http://127.0.0.1:${dev.address.port}`;
   const fixture = await browser.newContext({ viewport: { width: 1024, height: 850 }, acceptDownloads: true });
   await fixture.route('**/src/content/members.ts*', route => route.fulfill({ contentType: 'application/javascript', body: `
     export const subteams = ['Error404', 'To Be Determined (TBD)', 'Not Found'];
@@ -181,7 +203,6 @@ try {
     ];
   ` }));
   const fixturePage = await fixture.newPage();
-  watch(fixturePage);
   await go(fixturePage, devBase, 'team');
   assert.equal(await fixturePage.locator('.member-row').count(), 1);
   await fixturePage.getByRole('searchbox').fill('Error404');
@@ -222,8 +243,7 @@ try {
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors)}`);
   console.log('No browser errors. All checks passed.');
 } finally {
-  if (dev) await dev.close();
+  if (dev) await dev.stop();
   await browser.close();
-  production.httpServer.closeAllConnections();
-  await new Promise(resolve => production.httpServer.close(resolve));
+  await production.stop();
 }

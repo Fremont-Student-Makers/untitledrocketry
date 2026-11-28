@@ -1,0 +1,39 @@
+---
+import App from '../App';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import type { Page } from '../types';
+
+export function getStaticPaths() {
+  const pages: Record<Exclude<Page, 'home'>, { title: string; description: string }> = {
+    team: {
+      title: 'The Team | Untitled Rocketry',
+      description: 'Meet the subteams and people behind Untitled Rocketry, the Fremont Student Makers student rocket team.',
+    },
+    projects: {
+      title: 'Projects | Untitled Rocketry',
+      description: 'Explore Untitled Rocketry projects, including High Power Certification and the H-135 Challenge.',
+    },
+    rockets: {
+      title: 'Rocket Archive | Untitled Rocketry',
+      description: 'Explore the Untitled Rocketry fleet, including Kronos, Scylla, Astrea, and Archeon.',
+    },
+    events: {
+      title: 'Field Calendar | Untitled Rocketry',
+      description: 'See workshops, project reviews, and field days from the Untitled Rocketry student team.',
+    },
+    support: {
+      title: 'Support the Team | Untitled Rocketry',
+      description: 'Find ways to support Untitled Rocketry through materials, mentorship, partnerships, or a general enquiry.',
+    },
+  };
+  return Object.entries(pages).map(([page, metadata]) => ({
+    params: { page },
+    props: { page: page as Exclude<Page, 'home'>, ...metadata },
+  }));
+}
+
+const { page, title, description } = Astro.props;
+---
+<SiteLayout title={title} description={description} canonicalPath={`/${page}/`}>
+  <div id="root" data-page={page}><App initialPage={page} /></div>
+</SiteLayout>

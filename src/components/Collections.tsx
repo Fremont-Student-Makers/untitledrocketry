@@ -23,7 +23,7 @@ export function TeamPage({ onOpen }: { onOpen: OpenRecord }) {
     <div className="list-caption"><span>Personnel / {group === 'Current' ? 'Current members' : 'Alumni'}</span><span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'record' : 'records'}</span></div>
     {filtered.length > 0 && <div className="member-list"><div className="member-head" aria-hidden="true"><span /><span>Name</span><span>Subteam</span><span>Role</span><span>Service</span><span /></div>{filtered.map(member => <button type="button" className="member-row" key={member.id} onClick={() => onOpen({ kind: 'member', item: member })}><span className="member-initials">{initials(member.name)}</span><span className="member-name">{member.name}</span><span className="member-subteam">{member.subteam}</span><span className="member-role">{member.role}</span><span className="member-service">{member.service}</span><Arrow diagonal /></button>)}</div>}
     {!filtered.length && <EmptyState title={roster.length ? 'No matching members' : 'Roster update'} text={roster.length ? 'No members match your search. Try a different name, role, or subteam.' : `${group === 'Current' ? 'Current team members' : 'Alumni'} will be added here soon.`} action={query ? 'Clear search' : undefined} onAction={() => setQuery('')} />}
-    <div className="collection-footnote"><span className="outline-square" /><p>Interested in joining? <a href="#/support">Get in touch <Arrow diagonal /></a></p></div>
+    <div className="collection-footnote"><span className="outline-square" /><p>Interested in joining? <a href="/support/">Get in touch <Arrow diagonal /></a></p></div>
   </div>;
 }
 
@@ -62,6 +62,6 @@ export function EventsPage({ onOpen }: { onOpen: OpenRecord }) {
     <div className="collection-toolbar"><FilterGroup label="Event period" options={['Upcoming', 'Past'].map(label => ({ label, count: events.filter(event => isUpcoming(event) === (label === 'Upcoming')).length }))} value={filter} onChange={setFilter} /><span className="section-code">ALL TIMES / UTC</span></div>
     <div className="event-list">{filtered.map(event => <button type="button" key={event.id} className="event-row" onClick={() => onOpen({ kind: 'event', item: event })}><span className="event-date-block"><span>{formatDate(event.start, { month: 'short' })}</span><strong>{formatDate(event.start, { day: '2-digit' })}</strong><span>{formatDate(event.start, { year: 'numeric' })}</span></span><span className="event-text"><span className="eyebrow muted">{event.kind}</span><strong>{event.name}</strong><span>{event.summary}</span></span><span className="event-location">{event.location}<span>{formatDate(event.start, { hour: '2-digit', minute: '2-digit' })} UTC</span></span><Arrow diagonal /></button>)}</div>
     {!filtered.length && <EmptyState text="No dates have been added to this part of the calendar yet." action={filter === 'Upcoming' ? 'Browse past events' : 'View upcoming events'} onAction={() => setFilter(filter === 'Upcoming' ? 'Past' : 'Upcoming')} />}
-    <div className="collection-footnote"><span className="outline-square" /><p>Have a question? <a href="#/support">Contact the team <Arrow diagonal /></a></p></div>
+    <div className="collection-footnote"><span className="outline-square" /><p>Have a question? <a href="/support/">Contact the team <Arrow diagonal /></a></p></div>
   </div>;
 }

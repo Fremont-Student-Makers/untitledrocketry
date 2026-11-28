@@ -45,12 +45,12 @@ export function Header({ page }: { page: Page }) {
   }, [open]);
   return <header className="site-header">
     <div className="wrap header-row">
-      <a className="brand" href="#/" aria-label="Untitled Rocketry home" onClick={() => setOpen(false)}>
+      <a className="brand" href="/" aria-label="Untitled Rocketry home" onClick={() => setOpen(false)}>
         <Mark /><span className="brand-divider" /><span className="wordmark">UNTITLED<br />ROCKETRY</span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation" className={`main-navigation ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)}>
-        {navigation.map(item => <a key={item.page} href={item.page === 'home' ? '#/' : `#/${item.page}`} className={`nav-link ${page === item.page ? 'active' : ''}`} aria-current={page === item.page ? 'page' : undefined}>{item.label}</a>)}
-        <a href="#/support" className={`nav-support ${page === 'support' ? 'active' : ''}`} aria-current={page === 'support' ? 'page' : undefined}>Support <Arrow diagonal /></a>
+        {navigation.map(item => <a key={item.page} href={item.page === 'home' ? '/' : `/${item.page}/`} className={`nav-link ${page === item.page ? 'active' : ''}`} aria-current={page === item.page ? 'page' : undefined}>{item.label}</a>)}
+        <a href="/support/" className={`nav-support ${page === 'support' ? 'active' : ''}`} aria-current={page === 'support' ? 'page' : undefined}>Support <Arrow diagonal /></a>
       </nav>
       <div className="header-actions">
         <ThemeToggle />
@@ -76,7 +76,7 @@ export function Footer() {
 }
 
 export function PageIntro({ number, title, description }: { number: string; title: string; description: string }) {
-  return <div className="page-intro"><div><div className="eyebrow breadcrumb"><a href="#/">Field guide</a><span className="light-slash">/</span><span>Section {number}</span></div><h1>{title}</h1><p>{description}</p></div></div>;
+  return <div className="page-intro"><div><div className="eyebrow breadcrumb"><a href="/">Field guide</a><span className="light-slash">/</span><span>Section {number}</span></div><h1>{title}</h1><p>{description}</p></div></div>;
 }
 
 export function EmptyState({ title = 'No matching records', text, action, onAction }: { title?: string; text: string; action?: string; onAction?: () => void }) {

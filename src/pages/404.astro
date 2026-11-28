@@ -1,0 +1,12 @@
+---
+import App from '../App';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+<SiteLayout
+  title="Page not found | Untitled Rocketry"
+  description="The requested page is not part of the Untitled Rocketry field guide."
+  canonicalPath="/404.html"
+  noIndex={true}
+>
+  <div id="root" data-page="not-found"><App initialPage="not-found" /></div>
+</SiteLayout>
